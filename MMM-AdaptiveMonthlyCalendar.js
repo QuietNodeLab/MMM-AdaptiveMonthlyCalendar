@@ -80,6 +80,9 @@
     // Default module config
     defaults: {
       adaptiveFit: true,
+      multiDayBars: true,
+      density: "auto",
+      pinRules: [],
       calendarHeight: 520,
       calendarWidth: 1000,
       headerHeight: 30,
@@ -135,6 +138,7 @@
 
         self.updateTimer = setTimeout(
           () => {
+            self.updateTimer = null;
             const today = new Date().setHours(12, 0, 0, 0).valueOf();
 
             // Step 3: Combine and sort events
@@ -178,7 +182,7 @@
     },
 
     getScripts() {
-      return [this.file("calendar-utils.js"), this.file("adaptive-layout.js")];
+      return [this.file("calendar-utils.js"), this.file("span-layout.js"), this.file("adaptive-layout.js")];
     },
 
     watchDay() {
@@ -401,8 +405,10 @@
 
           if (dayDiff in dateCells) {
             let div = el("div", { className: "event" });
+            div.dataset.eventKey = String(i);
+            div.dataset.span = String(Boolean(e.multiDayEvent));
             div.dataset.priority = String(
-              AdaptiveCalendarUtils.priorityFor(e, self.config.priorityRules),
+              AdaptiveCalendarUtils.matchesAny(e, self.config.pinRules) ? -100000 : AdaptiveCalendarUtils.priorityFor(e, self.config.priorityRules),
             );
             if (
               !e.fullDayEvent &&

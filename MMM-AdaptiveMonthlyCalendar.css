@@ -149,3 +149,19 @@
   margin: 8px 0;
   overflow-wrap: anywhere;
 }
+
+/* Date-side priority row and common multi-day lanes. */
+.MMM-AdaptiveMonthlyCalendar .adaptive-lanes > div:first-child { display:inline-block; max-width:42%; white-space:nowrap; }
+.MMM-AdaptiveMonthlyCalendar .adaptive-lanes > .event { position:absolute; left:3px; right:3px; margin:0; white-space:nowrap; overflow:hidden; }
+.MMM-AdaptiveMonthlyCalendar .adaptive-lanes > .adaptive-top { left:calc(3ch + 12px); display:flex; gap:3px; align-items:center; }
+.MMM-AdaptiveMonthlyCalendar .adaptive-lanes > .adaptive-top .event-label { flex-shrink:0; }
+.MMM-AdaptiveMonthlyCalendar .adaptive-lanes > .adaptive-joined-before { left:0; border-top-left-radius:0; border-bottom-left-radius:0; }
+.MMM-AdaptiveMonthlyCalendar .adaptive-lanes > .adaptive-joined-after { right:0; border-top-right-radius:0; border-bottom-right-radius:0; }
+@media (max-width:700px) {
+ .MMM-AdaptiveMonthlyCalendar th { font-size:10px; padding:3px 0; }
+ .MMM-AdaptiveMonthlyCalendar .event { font-size:10px; }
+ .MMM-AdaptiveMonthlyCalendar .cell { padding-left:2px; padding-right:2px; }
+}
+
+.MMM-AdaptiveMonthlyCalendar tr { position:relative; }
+.MMM-AdaptiveMonthlyCalendar .adaptive-span-bar { position:absolute; z-index:1; box-sizing:border-box; pointer-events:none; padding:1px 5px; border-radius:3px; text-align:center; font-size:12px; line-height:17px; }

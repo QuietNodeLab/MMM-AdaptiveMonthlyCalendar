@@ -48,6 +48,7 @@ assert.equal(
     });
     for (const file of [
       "calendar-utils.js",
+      "span-layout.js",
       "adaptive-layout.js",
       "MMM-AdaptiveMonthlyCalendar.js",
     ])
@@ -295,6 +296,41 @@ assert.equal(
       } finally {
         await context.close();
       }
+    }
+    for(const density of ["auto","comfortable","compact"]) {
+      const {context,page,errors}=await pageFor("2030-01-08T15:00:00Z",{
+        density,calendarHeight:420,pinRules:[{title:"Pinned priority"}]
+      });
+      try {
+        await feed(page,[
+          {title:"Ordinary",startDate:"2030-01-08",endDate:"2030-01-09",fullDayEvent:true},
+          {title:"Pinned priority",startDate:"2030-01-08",endDate:"2030-01-09",fullDayEvent:true},
+          {title:"Long synthetic span",startDate:"2030-01-07",endDate:"2030-01-12",fullDayEvent:true,color:"#4fc3f7"},
+          {title:"Overlapping synthetic span",startDate:"2030-01-09",endDate:"2030-01-11",fullDayEvent:true,color:"#b388ff"},
+          ...Array.from({length:12},(_,i)=>({title:"Overflow "+i,startDate:"2030-01-08",endDate:"2030-01-09",fullDayEvent:true}))
+        ]);
+        const top=page.locator('[data-date="2030-01-08"] .adaptive-top');
+        assert.match(await top.innerText(),/Pinned priority/);
+        const geometry=await page.locator('.adaptive-span-bar').evaluateAll(bars=>bars.map(e=>{
+          const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width};
+        }));
+        assert.equal(geometry.length,2);
+        assert(geometry[0].width>geometry[1].width);
+        assert(geometry[0].bottom<=geometry[1].top);
+        assert((await top.boundingBox()).y+20<=geometry[0].top);
+        const cell=page.locator('[data-date="2030-01-08"]');
+        const hidden=await cell.locator('.event').evaluateAll(es=>es.filter(e=>getComputedStyle(e).display==='none').length);
+        assert.equal(await cell.locator('.adaptive-more').innerText(),"+"+hidden+" more");
+        await page.evaluate(()=>document.querySelector('#host').style.width='320px');
+        await page.clock.runFor(300);
+        await page.waitForTimeout(50);
+        await page.clock.runFor(300);
+        assert(await page.locator('.adaptive-span-bar').evaluateAll(bars=>bars.every(e=>{
+          const r=e.getBoundingClientRect(),p=e.parentElement.getBoundingClientRect();return r.left>=p.left&&r.right<=p.right+1;
+        })));
+        assert.deepEqual(errors,[]);checks++;
+        console.log("PASS V5 lanes, pinned date-side event, exact overflow, portrait resize: "+density);
+      } finally {await context.close();}
     }
     console.log("Calendar browser checks passed: " + checks);
   } finally {

@@ -148,3 +148,16 @@ production stylesheet or source-project Git history is included. The old
 externally referenced week-number snippet has been replaced with independently
 expressed ISO calendar arithmetic and regression tests; the provenance is
 documented.
+
+## 0.2.0 update
+
+Use `density: "auto"` (default), `"comfortable"`, or `"compact"`. Automatic density chooses compact only when it exposes more events. `pinRules` accepts the same exact-match fields as `priorityRules`; pinned events lead their category, while spans keep reserved full-width lanes below the date row. Longer spans receive the first lane; overlapping spans receive separate lanes. `multiDayBars: true` is the default. Set it to `false` for the traditional per-cell layout. `wrapTitles: true` also uses that layout to preserve wrapping. `adaptiveFit: false` retains scrollable cells. Settings are ordinary module configuration; no companion control service is needed.
+
+```js
+density: "auto",
+multiDayBars: true,
+pinRules: [{ calendarName: "Community" }],
+priorityRules: [{ calendarName: "Community", priority: 0 }]
+```
+
+The date-side row displays the highest-priority non-span event. Multi-day titles render once per weekly bar; the existing accessible overflow dialog retains all per-day event details.

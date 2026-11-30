@@ -29,3 +29,9 @@ Other runtime versions, physical displays, Docker/Electron startup, Windows/macO
 assistive technology and prolonged unattended use remain unverified. This is not a
 pixel-equivalence test against a production dashboard. No upstream PR, remote
 repository, release or device deployment has been created by this preparation.
+
+## 0.2.0 validation — 2026-11-30
+
+Node.js 24.22.0: existing regressions, focused update regressions, JavaScript syntax and JSON examples checked locally. Synthetic local Chrome rendering checked; no production APIs, screenshots, wallpaper assets or calendar data used. Privacy review uses full outgoing diffs plus targeted secret/private-identifier scanning. MIT and upstream license files are unchanged. Physical-display testing was not performed; no production installation or restart is included.
+Responsive synthetic rendering: 240, 420 and 1000px regions; no horizontal page overflow or browser errors.
+Browser suite covers ten scenarios: existing five/six-week overflow, ICS winter/DST ingestion, month boundaries, non-adaptive scrolling, and V5 lanes/pins/exact overflow/portrait resize in all three densities. Pure planner checks cover overlap, priority and five height budgets. Wrapped titles and disabled bars retain per-cell fitting.
